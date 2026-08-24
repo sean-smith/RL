@@ -1,0 +1,13 @@
+# GSM8K evaluation Configuration
+defaults: "eval.yaml"
+
+generation:
+  model_name: "Qwen/Qwen2.5-Math-1.5B-Instruct"
+  vllm_cfg:
+    max_model_len: 2048
+
+data:
+  prompt_file: null
+  system_prompt_file: null
+  dataset_name: "gsm8k"
+  split: "test" # Hugging Face split; override with test[:8] for a smoke run

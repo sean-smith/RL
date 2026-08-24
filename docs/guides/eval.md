@@ -66,6 +66,9 @@ uv run python examples/run_eval.py --config path/to/custom_config.yaml
 # Run evaluation script on one of the supported benchmarks (e.g., GPQA)
 uv run python examples/run_eval.py --config examples/configs/evals/gpqa_eval.yaml
 
+# Run GSM8K (grade-school math). Override data.split=test[:8] for a short smoke run.
+uv run python examples/run_eval.py --config examples/configs/evals/gsm8k_eval.yaml
+
 # Run evaluation script with a local dataset where the problem and solution keys are "Question" and "Answer" respectively.
 uv run python examples/run_eval.py \
     --config examples/configs/evals/local_eval.yaml \
@@ -108,6 +111,7 @@ score=0.1000 (3.0/30)
 - [AIME-2024, AIME-2025, and AIME-2026](../../nemo_rl/data/datasets/response_datasets/aime.py): the corresponding `data.dataset_name` values are `"AIME2024"`, `"AIME2025"`, and `"AIME2026"`.
 - [GPQA and GPQA-diamond](../../nemo_rl/data/datasets/eval_datasets/gpqa.py): the corresponding `data.dataset_name` are `"gpqa"` and `"gpqa_diamond"`.
 - [MATH and MATH-500](../../nemo_rl/data/datasets/eval_datasets/math.py): the corresponding `data.dataset_name` are `"math"` and `"math500"`.
+- [GSM8K](../../nemo_rl/data/datasets/eval_datasets/gsm8k.py): the corresponding `data.dataset_name` is `"gsm8k"`. Set `data.split` to a Hugging Face split such as `"test"` (or a slice like `"test[:8]"` for a smoke run). Config: `examples/configs/evals/gsm8k_eval.yaml`.
 - [MMLU](../../nemo_rl/data/datasets/eval_datasets/mmlu.py): this also includes MMMLU (Multilingual MMLU), a total of 14 languages. When `data.dataset_name` is set to `mmlu`, the English version is used. If one wants to run evaluation on another language, `data.dataset_name` should be set to `mmlu_{language}` where `language` is one of following 14 values, `["AR-XY", "BN-BD", "DE-DE", "ES-LA", "FR-FR", "HI-IN", "ID-ID", "IT-IT", "JA-JP", "KO-KR", "PT-BR", "ZH-CN", "SW-KE", "YO-NG"]`.
 - [MMLU-Pro](../../nemo_rl/data/datasets/eval_datasets/mmlu_pro.py): the corresponding `data.dataset_name` is `"mmlu_pro"`.
 

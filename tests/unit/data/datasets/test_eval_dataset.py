@@ -19,6 +19,7 @@ from transformers import AutoTokenizer
 
 from examples import run_eval
 from nemo_rl.data.datasets import load_eval_dataset
+from nemo_rl.data.datasets.eval_datasets.gsm8k import extract_gsm8k_final_answer
 
 
 @pytest.mark.parametrize(
@@ -28,6 +29,7 @@ from nemo_rl.data.datasets import load_eval_dataset
         ("AIME2025", True),
         ("AIME2026", True),
         ("daily-omni", False),
+        ("gsm8k", False),
     ],
 )
 def test_setup_data_uses_response_loader_only_for_migrated_eval_datasets(
@@ -155,3 +157,53 @@ def test_mmlu_dataset():
             default_templated
             == f"<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n{example['question']}<|im_end|>\n"
         )
+
+
+def test_gsm8k_dataset_rekeys_without_download(monkeypatch):
+    class FakeMapped:
+        def __init__(self, rows):
+            self._rows = rows
+
+        def __iter__(self):
+            return iter(self._rows)
+
+    class FakeDS:
+        column_names = ["question", "answer"]
+
+        def map(self, fn, remove_columns=None):
+            rows = [
+                {
+                    "question": "What is 1+1?",
+                    "answer": "Add one and one.\n#### 2",
+                }
+            ]
+            return FakeMapped([fn(row) for row in rows])
+
+    def fake_load_dataset(path, name, split):
+        assert path == "openai/gsm8k"
+        assert name == "main"
+        assert split == "test"
+        return FakeDS()
+
+    monkeypatch.setattr(
+        "nemo_rl.data.datasets.eval_datasets.gsm8k.load_dataset",
+        fake_load_dataset,
+    )
+
+    data_config = {
+        "dataset_name": "gsm8k",
+        "split": "test",
+        "prompt_file": None,
+        "system_prompt_file": None,
+    }
+    gsm8k_dataset = load_eval_dataset(data_config)
+    rows = list(gsm8k_dataset.rekeyed_ds)
+    assert len(rows) == 1
+    assert rows[0]["problem"] == "What is 1+1?"
+    assert rows[0]["expected_answer"] == "2"
+
+
+def test_extract_gsm8k_final_answer():
+    assert extract_gsm8k_final_answer("Add one and one.\n#### 2") == "2"
+    assert extract_gsm8k_final_answer("#### 1,234") == "1234"
+    assert extract_gsm8k_final_answer("42") == "42"

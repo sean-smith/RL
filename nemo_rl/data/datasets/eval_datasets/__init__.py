@@ -14,6 +14,7 @@
 
 from nemo_rl.data.datasets.eval_datasets.daily_omni import DailyOmniEvalDataset
 from nemo_rl.data.datasets.eval_datasets.gpqa import GPQADataset
+from nemo_rl.data.datasets.eval_datasets.gsm8k import GSM8KDataset
 from nemo_rl.data.datasets.eval_datasets.local_math_dataset import LocalMathDataset
 from nemo_rl.data.datasets.eval_datasets.math import MathDataset
 from nemo_rl.data.datasets.eval_datasets.mmau import MMAUDataset
@@ -78,6 +79,12 @@ def load_eval_dataset(data_config):
             prompt_file=data_config["prompt_file"],
             system_prompt_file=data_config["system_prompt_file"],
         )
+    elif dataset_name == "gsm8k":
+        base_dataset = GSM8KDataset(
+            split=data_config["split"],
+            prompt_file=data_config["prompt_file"],
+            system_prompt_file=data_config["system_prompt_file"],
+        )
     # mmau
     elif dataset_name in ("mmau", "TwinkStart/MMAU"):
         split = data_config.get("split", "v05.15.25")
@@ -112,6 +119,7 @@ def load_eval_dataset(data_config):
 __all__ = [
     "DailyOmniEvalDataset",
     "GPQADataset",
+    "GSM8KDataset",
     "LocalMathDataset",
     "MathDataset",
     "MMAUDataset",

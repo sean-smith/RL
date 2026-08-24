@@ -158,10 +158,17 @@ class GPQAEvalDataConfig(TypedDict):
 
 
 class MathEvalDataConfig(TypedDict):
-    """Config for Math datasets."""
+    """Config for Math datasets.
+
+    ``dataset_name`` is ``"math"``, ``"math500"``, or ``"gsm8k"``. For
+    ``"gsm8k"``, ``split`` is the Hugging Face split (exemplar default
+    ``"test"``; a slice such as ``"test[:8]"`` is valid). Defaults live in
+    ``examples/configs/evals/gsm8k_eval.yaml``, not at call sites.
+    """
 
     max_input_seq_length: int
-    dataset_name: Literal["math", "math500"]
+    dataset_name: Literal["math", "math500", "gsm8k"]
+    split: NotRequired[str | None]
     prompt_file: NotRequired[str | None]
     system_prompt_file: NotRequired[str | None]
 
